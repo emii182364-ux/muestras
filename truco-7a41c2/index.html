@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Truco argentino · muestra de Páginas Clover</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Truco argentino para jugar contra la computadora, en español y chino. Muestra de Páginas Clover.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Nunito:wght@500;700;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bar porteño, mesa de truco entre amigos, cálido y pícaro
+   IDEA: una mesa de paño verde con baraja española y fósforos para anotar
+   PICTURE: la mesa misma — cartas dibujadas a mano en SVG, bazas al centro
+   COLOUR and TYPE: paño verde, madera oscura, dorado; Rye para títulos, Nunito/Noto Sans TC
+   LAYOUT: marcador arriba, rival, bazas, tu mano, botones de canto abajo */
+:root{color-scheme:dark;--wood:#2a1810;--wood2:#3b2416;--gold:#e9c46a;--ink:#fbf3e2;--felt:#17704a;--felt2:#0c4a30;--red:#b8322a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wood);color:var(--ink);font:16px/1.5 Nunito,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+:lang(zh) body,html[lang=zh] body{font-family:"Noto Sans TC",Nunito,system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px max(3vw,12px);background:linear-gradient(#3b2416,#24150d);border-bottom:3px solid #5a3a22}
+h1{font-family:Rye,serif;font-weight:400;font-size:clamp(22px,4vw,34px);line-height:1.05;margin:0;color:var(--gold);text-shadow:0 2px 0 #000}
+.tools{display:flex;gap:8px}
+.tbtn{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid #8a6a40;background:#2a1810;color:var(--ink);font-weight:700}
+.tbtn:hover,.tbtn:focus-visible{border-color:var(--gold);outline:none}
+.score{display:flex;gap:14px;flex-wrap:wrap;width:100%;justify-content:center}
+.sc{display:flex;align-items:center;gap:10px;background:#1c100a;border:1px solid #5a3a22;border-radius:12px;padding:6px 12px}
+.sc b{font-size:15px}.sc .n{font-family:Rye,serif;font-size:26px;color:var(--gold);min-width:1.6em;text-align:right}
+.sc svg{height:28px;width:auto}
+.felt{position:relative;margin:14px auto;max-width:900px;width:calc(100% - 20px);border-radius:28px;padding:16px clamp(10px,3vw,28px) 20px;background:radial-gradient(ellipse at 50% 40%,var(--felt),var(--felt2));border:10px solid #4a2c18;box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 12px 30px rgba(0,0,0,.6)}
+.row{display:flex;justify-content:center;gap:clamp(6px,2vw,14px);min-height:calc(var(--cw)*1.5)}
+:root{--cw:clamp(62px,19vw,96px)}
+.card{width:var(--cw);aspect-ratio:2/3;padding:0;border:0;background:none;border-radius:9px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:transform .18s}
+.card svg{width:100%;height:100%;display:block}
+#me .card.ok:hover,#me .card.ok:focus-visible{transform:translateY(-12px) rotate(-2deg);outline:none}
+#me .card:not(.ok){cursor:default;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)) saturate(.85) brightness(.92)}
+.label{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:#d9eadf;margin:4px 2px 8px}
+.chip{background:rgba(0,0,0,.3);border-radius:999px;padding:2px 10px;font-size:13px}
+.chip.mano{background:var(--gold);color:#3b2416}
+.mid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,16px);margin:14px 0;padding:12px;border-radius:18px;border:2px dashed rgba(255,255,255,.18)}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.slot .card{width:calc(var(--cw)*.82)}
+.ph{width:calc(var(--cw)*.82);aspect-ratio:2/3;border-radius:9px;border:2px solid rgba(255,255,255,.1)}
+.res{font-size:12px;font-weight:800;min-height:18px;color:var(--gold);text-align:center}
+.drop{animation:drop .35s ease-out}
+@keyframes drop{from{transform:translateY(40px) scale(1.1) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+.bub{position:absolute;left:50%;transform:translate(-50%,0) scale(.6);opacity:0;pointer-events:none;background:#fffaf0;color:#2a1810;font-family:Rye,serif;font-size:clamp(18px,3.5vw,26px);padding:8px 18px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:.2s;z-index:5;text-align:center;line-height:1.15;white-space:nowrap}
+.bub small{display:block;font:700 14px "Noto Sans TC",sans-serif;color:var(--red)}
+.bub.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#bub1{top:calc(var(--cw)*1.2)}#bub0{bottom:calc(var(--cw)*1.75 + 70px)}
+#controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;min-height:48px}
+.b{min-height:46px;padding:6px 16px;border-radius:12px;border:0;font-weight:800;background:var(--gold);color:#2a1810;box-shadow:0 3px 0 #9c7a2c;line-height:1.1}
+.b small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.b:active{transform:translateY(2px);box-shadow:0 1px 0 #9c7a2c}
+.b:focus-visible{outline:3px solid #fff}
+.b.env{background:#5fb3e0;box-shadow:0 3px 0 #2e7aa3}
+.b.no{background:#e8dccb;box-shadow:0 3px 0 #9d8f7c}
+.b.ghost{background:transparent;color:var(--ink);border:2px solid rgba(255,255,255,.4);box-shadow:none}
+.b.big{font-size:18px;padding:10px 26px}
+.wait{align-self:center;color:#cfe6d8;font-weight:700}
+#status{text-align:center;font-size:14px;color:#d9eadf;margin-top:10px}
+#log{max-width:900px;margin:0 auto 24px;padding:0 16px;font-size:14px;color:#d8c7b0;list-style:none}
+#log li{padding:3px 0;border-bottom:1px solid #3b2416}
+#log li:first-child{color:var(--ink);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(15,8,4,.82);display:grid;place-items:center;z-index:20;padding:16px}
+.ov[hidden]{display:none}
+.box{background:#fffaf0;color:#2a1810;border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:24px;box-shadow:0 20px 50px #000;border:4px solid var(--gold)}
+.box h2{font-family:Rye,serif;font-weight:400;font-size:clamp(28px,6vw,42px);margin:0 0 6px;color:var(--red);line-height:1.05}
+.box p{margin:6px 0 14px}
+.fan{display:flex;justify-content:center;margin:10px 0 18px}
+.fan .card{width:80px;margin:0 -12px}
+.fan .card:nth-child(1){transform:rotate(-14deg) translateY(8px)}.fan .card:nth-child(3){transform:rotate(14deg) translateY(8px)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.box .tbtn{color:#2a1810;background:#fff;border-color:#c9b48c}
+.rules h3{font-size:16px;margin:16px 0 4px;color:var(--red)}
+.rules ul{margin:0;padding-left:20px}.rules li{margin:3px 0}
+@media(max-width:600px){#bub0{bottom:calc(var(--cw)*1.75 + 90px)}.sc .n{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<radialGradient id="gO" cx=".35" cy=".35"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#e6b22e"/><stop offset="1" stop-color="#a87412"/></radialGradient>
+<linearGradient id="gC" x1="0" x2="1"><stop offset="0" stop-color="#e0533f"/><stop offset="1" stop-color="#8e1f17"/></linearGradient>
+<linearGradient id="gE" x1="0" x2="1"><stop offset="0" stop-color="#f4f8fc"/><stop offset=".5" stop-color="#b9c8da"/><stop offset="1" stop-color="#7f93ab"/></linearGradient>
+<linearGradient id="gB" x1="0" x2="1"><stop offset="0" stop-color="#c98a4a"/><stop offset="1" stop-color="#6e4120"/></linearGradient>
+<pattern id="bk" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#8e1f2a"/><rect width="5" height="10" fill="#a8293a"/></pattern>
+<symbol id="s-o" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="url(#gO)" stroke="#8a6410" stroke-width="2"/><circle cx="20" cy="20" r="11" fill="none" stroke="#8a6410" stroke-width="1.4"/><path d="M20 12l2.2 5.6 6 .4-4.6 3.8 1.5 5.8L20 24.4l-5.1 3.2 1.5-5.8L11.8 18l6-.4z" fill="#a87412" opacity=".7"/></symbol>
+<symbol id="s-c" viewBox="0 0 40 40"><path d="M8 5h24q1 15-12 18Q7 20 8 5z" fill="url(#gC)" stroke="#5e130e" stroke-width="1.3"/><rect x="7.5" y="4" width="25" height="3" rx="1.5" fill="#e6b22e"/><rect x="18" y="22" width="4" height="9" fill="#e6b22e" stroke="#8a6410" stroke-width=".8"/><ellipse cx="20" cy="34" rx="9" ry="3.4" fill="#e6b22e" stroke="#8a6410"/><circle cx="20" cy="13" r="2.6" fill="#e6b22e"/></symbol>
+<symbol id="s-e" viewBox="0 0 40 40"><path d="M20 1l3.4 6v20h-6.8V7z" fill="url(#gE)" stroke="#2b5aa6" stroke-width="1.2"/><path d="M20 5v21" stroke="#2b5aa6" stroke-width=".8" opacity=".5"/><rect x="9" y="26" width="22" height="3.6" rx="1.8" fill="#2b5aa6"/><rect x="18" y="29.5" width="4" height="6" fill="#7a4a24"/><circle cx="20" cy="37" r="2.6" fill="#2b5aa6"/></symbol>
+<symbol id="s-b" viewBox="0 0 40 40"><path d="M15 37l1.6-29q3-7 9-3l-1.5 32q-4.5 3-9.1 0z" fill="url(#gB)" stroke="#4a2a12" stroke-width="1.2"/><circle cx="19" cy="16" r="1.8" fill="#4a2a12"/><circle cx="22" cy="25" r="1.6" fill="#4a2a12"/><path d="M17 11q-6-3-7-8 6 1 7 6zM24.5 18q6-1 8-6-6 0-8 4z" fill="#3f8a3a"/></symbol>
+</defs>
+</svg>
+
+<header>
+  <h1 id="ttl">Truco argentino</h1>
+  <div class="tools">
+    <button class="tbtn" id="langB">中文</button>
+    <button class="tbtn" id="rulesB">Reglas</button>
+    <button class="tbtn" id="newB">Nueva</button>
+  </div>
+  <div class="score" id="score"></div>
+</header>
+
+<main class="felt" id="felt">
+  <div class="label"><span id="n1"></span><span id="m1"></span></div>
+  <div class="row" id="cpu"></div>
+  <div class="bub" id="bub1"></div>
+  <div class="mid" id="mid"></div>
+  <div class="bub" id="bub0"></div>
+  <div class="row" id="me"></div>
+  <div class="label"><span id="n0"></span><span id="m0"></span></div>
+  <div id="controls"></div>
+  <div id="status"></div>
+</main>
+<ul id="log"></ul>
+
+<div class="ov" id="start"><div class="box" style="text-align:center">
+  <div class="fan" id="fan"></div>
+  <h2 id="sT"></h2><p id="sP"></p>
+  <div class="btns"><button class="b big" data-t="15" id="s15"></button><button class="b big" data-t="30" id="s30"></button></div>
+  <p style="margin-top:16px"><button class="tbtn" id="sRules"></button> <button class="tbtn" id="sLang"></button></p>
+</div></div>
+
+<div class="ov" id="end" hidden><div class="box" style="text-align:center">
+  <h2 id="eT"></h2><p id="eP"></p>
+  <div class="btns"><button class="b big" data-t="15" id="e15"></button><button class="b big" data-t="30" id="e30"></button></div>
+</div></div>
+
+<div class="ov" id="rules" hidden><div class="box rules"><div id="rulesBody"></div>
+  <div class="btns" style="margin-top:18px"><button class="b" id="rulesX"></button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let LANG='es';try{LANG=localStorage.getItem('truco-lang')||'es'}catch(e){}
+
+const CALL={es:{E:'Envido',R:'Real envido',F:'Falta envido',T2:'¡Truco!',T3:'¡Quiero retruco!',T4:'¡Quiero vale cuatro!',Q:'¡Quiero!',N:'No quiero',M:'Me voy al mazo'},
+            zh:{E:'比點',R:'加碼比點',F:'全押比點',T2:'挑戰！',T3:'再加碼！',T4:'四分！',Q:'接受！',N:'不接受',M:'棄牌'}};
+const T={
+ es:{title:'Truco argentino',you:'Vos',cpu:'La Máquina',rules:'Reglas',newg:'Nueva',lang:'中文',mano:'Es mano',next:'Siguiente mano',
+  thinking:'La Máquina está pensando…',startT:'¡A jugar al truco!',startP:'Vos contra la Máquina, con envido, truco, retruco y vale cuatro. ¿A cuántos puntos?',
+  to:n=>`A ${n} puntos`,close:'Entendido',win:'¡Ganaste!',lose:'Ganó la Máquina',final:(a,b)=>`Resultado: Vos ${a} — Máquina ${b}. ¿La revancha?`,
+  fig:{10:'SOTA',11:'CABALLO',12:'REY'},parda:'Parda',
+  status:(m,tl,ev)=>`Mano: ${m} · La mano vale ${tl} ${tl>1?'puntos':'punto'} · Tu envido: ${ev}`,
+  reason:{env:'ganó el envido',envNo:'no le quisieron el envido',trucoNo:'no le quisieron el truco',hand:'ganó la mano',mazo:'el otro se fue al mazo'},
+  envShow:(a,b)=>`Envido — Vos: ${a} · Máquina: ${b}`,deal:m=>`Nueva mano. Es mano: ${m}.`,
+  rulesHTML:`<h2>Reglas del truco</h2>
+  <p>Truco argentino 1 contra 1, con baraja española de 40 cartas (sin 8 ni 9). Cada uno recibe 3 cartas. Esta versión se juega <b>sin flor</b>.</p>
+  <h3>Las bazas</h3><ul><li>La mano se gana llevándose 2 de las 3 bazas. En cada baza gana la carta más alta.</li>
+  <li>Orden, de mayor a menor: <b>1 de espada › 1 de basto › 7 de espada › 7 de oro</b> › los 3 › los 2 › 1 de copa y de oro › 12 › 11 › 10 › 7 de copa y de basto › 6 › 5 › 4.</li>
+  <li><b>Parda</b> (empate): si la primera es parda, gana quien gane la segunda. Si ganaste la primera y después hay parda, ganás vos. Si todo es pardo, gana el que es mano.</li></ul>
+  <h3>Envido</h3><ul><li>Se canta solo en la primera baza, antes de tirar tu carta.</li>
+  <li>Dos cartas del mismo palo: 20 + el valor de las dos (el 10, 11 y 12 valen 0). Si no tenés dos del mismo palo, vale tu carta más alta. Máximo: 33.</li>
+  <li>Envido vale 2, Real envido 3 y Falta envido lo que le falta al que va ganando para terminar la partida. Se pueden encadenar (envido, envido, real envido…).</li>
+  <li>Si no lo quieren, el que cantó suma 1 o lo que ya estaba aceptado. Si empatan, gana el mano.</li>
+  <li><b>El envido está primero:</b> si te cantan truco en la primera baza, podés cantar envido antes de responder.</li></ul>
+  <h3>Truco</h3><ul><li>Truco vale 2, Retruco 3 y Vale cuatro 4. Sin cantar, la mano vale 1.</li>
+  <li>Solo puede subir la apuesta el que aceptó la última.</li>
+  <li>Si no lo quieren, el que cantó suma lo que valía antes (1, 2 o 3).</li>
+  <li><b>Irse al mazo:</b> abandonás la mano y el otro suma lo que valía.</li></ul>
+  <h3>Puntaje</h3><ul><li>Se juega a 15 o 30 puntos. En 30, los primeros 15 son “las malas” y los otros “las buenas”. Se anota con fósforos: cada cuadradito cruzado son 5.</li></ul>`},
+ zh:{title:'阿根廷 Truco 紙牌',you:'你',cpu:'電腦',rules:'規則',newg:'新局',lang:'Español',mano:'先手',next:'下一手',
+  thinking:'電腦思考中…',startT:'來玩 Truco！',startP:'你對電腦，有比點（Envido）、挑戰（Truco）、再加碼和四分。要玩到幾分？',
+  to:n=>`玩到 ${n} 分`,close:'了解',win:'你贏了！',lose:'電腦贏了',final:(a,b)=>`比分：你 ${a} — 電腦 ${b}。再來一局？`,
+  fig:{10:'侍從',11:'騎士',12:'國王'},parda:'平手',
+  status:(m,tl,ev)=>`先手：${m} · 這手值 ${tl} 分 · 你的比點：${ev}`,
+  reason:{env:'贏了比點',envNo:'對方不接受比點',trucoNo:'對方不接受挑戰',hand:'贏了這一手',mazo:'對方棄牌'},
+  envShow:(a,b)=>`比點 — 你：${a} · 電腦：${b}`,deal:m=>`新的一手，先手：${m}。`,
+  rulesHTML:`<h2>Truco 規則</h2>
+  <p>阿根廷 Truco，一對一，用 40 張西班牙紙牌（沒有 8 和 9）。四種花色：<b>寶劍 espada、棍棒 basto、金幣 oro、聖杯 copa</b>。每人發 3 張。這個版本<b>不玩 flor</b>。</p>
+  <h3>出牌（三墩）</h3><ul><li>三墩中先贏兩墩的人贏這一手。每一墩比牌的大小。</li>
+  <li>由大到小：<b>寶劍 1 › 棍棒 1 › 寶劍 7 › 金幣 7</b> › 所有 3 › 所有 2 › 聖杯 1 和金幣 1 › 12 › 11 › 10 › 聖杯 7 和棍棒 7 › 6 › 5 › 4。</li>
+  <li><b>平手（parda）</b>：第一墩平手，第二墩贏的人贏。你贏第一墩、後面平手，你贏。全部平手，先手贏。</li></ul>
+  <h3>比點（Envido）</h3><ul><li>只能在第一墩、你出牌之前喊。</li>
+  <li>兩張同花色：20 + 兩張的點數（10、11、12 算 0）。沒有同花色就算你最大的一張。最高 33。</li>
+  <li>Envido 2 分、Real envido 3 分、Falta envido＝領先者還差幾分結束。可以連續加碼。</li>
+  <li>對方不接受，喊的人得 1 分（或已接受的分數）。平手先手贏。</li>
+  <li><b>比點優先</b>：第一墩被喊 Truco 時，你可以先喊比點再回答。</li></ul>
+  <h3>挑戰（Truco）</h3><ul><li>Truco 2 分、Retruco 3 分、Vale cuatro 4 分。沒喊的話一手 1 分。</li>
+  <li>只有接受上一次加注的人可以再加碼。</li>
+  <li>不接受的話，喊的人得之前的分數（1、2 或 3）。</li>
+  <li><b>棄牌（Irse al mazo）</b>：放棄這一手，對方拿這手的分數。</li></ul>
+  <h3>計分</h3><ul><li>玩到 15 或 30 分。30 分制前 15 分叫「malas」，後 15 分叫「buenas」。用火柴記分：一個打叉的方框是 5 分。</li></ul>`}
+};
+const t=k=>T[LANG][k];
+
+const SUITS=['e','b','o','c'],NUMS=[1,2,3,4,5,6,7,10,11,12];
+const RK={3:10,2:9,1:8,12:7,11:6,10:5,7:4,6:3,5:2,4:1};
+const rank=c=>c.n===1&&c.s==='e'?14:c.n===1&&c.s==='b'?13:c.n===7&&c.s==='e'?12:c.n===7&&c.s==='o'?11:RK[c.n];
+const ev=n=>n>=10?0:n;
+function envPts(h){let b=0;for(let i=0;i<h.length;i++)for(let j=i+1;j<h.length;j++)if(h[i].s===h[j].s)b=Math.max(b,20+ev(h[i].n)+ev(h[j].n));return b||Math.max(...h.map(c=>ev(c.n)))}
+const opp=p=>1-p;
+
+/* ---------- cartas ---------- */
+const COL={e:'#2b5aa6',b:'#2f7a3a',o:'#b07a0e',c:'#b8322a'};
+const DASH={o:'none',c:'40 6',e:'18 5',b:'10 4 3 4'};
+const PIPS={2:[[50,42,26],[50,108,26]],3:[[50,36,24],[50,75,24],[50,114,24]],4:[[31,44,24],[69,44,24],[31,106,24],[69,106,24]],
+ 5:[[31,40,22],[69,40,22],[50,75,22],[31,110,22],[69,110,22]],6:[[31,38,22],[69,38,22],[31,75,22],[69,75,22],[31,112,22],[69,112,22]],
+ 7:[[31,36,21],[69,36,21],[50,56,21],[31,76,21],[69,76,21],[31,114,21],[69,114,21]]};
+const HAT={10:'<path d="M37 60q12-17 27-3-13-2-27 3z" fill="#5a2d82"/><circle cx="62" cy="55" r="2" fill="#e9c46a"/>',
+ 11:'<path d="M38.5 62q11.5-19 23 0z" fill="#9aa6b2" stroke="#55606b"/><path d="M50 47q8-13 17-6" stroke="#c0392b" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+ 12:'<path d="M38 59V47l6 6 6-9 6 9 6-6v12z" fill="#e6b22e" stroke="#8a6410"/><path d="M41 72q9 10 18 0" fill="#7a4a2a" opacity=".85"/>'};
+function face(c){
+  const col=COL[c.s];let body;
+  if(c.n===1){const big=c.s==='e'||c.s==='b';body=`<circle cx="50" cy="75" r="${big?38:32}" fill="${col}" opacity=".09"/><use href="#s-${c.s}" x="${big?12:20}" y="${big?37:45}" width="${big?76:60}" height="${big?76:60}"/>`}
+  else if(c.n<=7)body=PIPS[c.n].map(([x,y,s])=>`<use href="#s-${c.s}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`).join('');
+  else body=`<rect x="21" y="26" width="58" height="98" rx="6" fill="${col}" opacity=".13"/><path d="M29 124q0-41 21-45 21 4 21 45z" fill="${col}"/><path d="M40 124l10-38 10 38z" fill="#fff" opacity=".25"/><circle cx="50" cy="66" r="11" fill="#f2c9a0" stroke="#7a4a2a"/>${HAT[c.n]}<use href="#s-${c.s}" x="55" y="86" width="24" height="24"/><text x="50" y="137" font-size="8.5" font-weight="800" text-anchor="middle" fill="${col}" font-family="Nunito,'Noto Sans TC',sans-serif">${t('fig')[c.n]}</text>`;
+  const cor=`<text x="14" y="25" font-size="18" font-weight="800" fill="${col}" text-anchor="middle" font-family="Georgia,serif">${c.n}</text>`;
+  return `<svg viewBox="0 0 100 150"><rect x="1.5" y="1.5" width="97" height="147" rx="9" fill="#fffaf0" stroke="#d8ccb4" stroke-width="1.5"/><rect x="6" y="6" width="88" height="138" rx="5" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="${DASH[c.s]}" opacity=".7"/>${cor}<g transform="rotate(180 50 75)">${cor}</g>${body}</svg>`;
+}
+const BACK=`<svg viewBox="0 0 100 150"><rect x="1.5" y="1.5" width="97" height="147" rx="9" fill="#fffaf0" stroke="#d8ccb4" stroke-width="1.5"/><rect x="6" y="6" width="88" height="138" rx="6" fill="url(#bk)" stroke="#e9c46a" stroke-width="2"/><circle cx="50" cy="75" r="19" fill="#7a1622" stroke="#e9c46a" stroke-width="2"/><use href="#s-o" x="38" y="63" width="24" height="24"/></svg>`;
+
+/* ---------- fósforos ---------- */
+const SEG=[[4,4,22,4],[22,4,22,22],[22,22,4,22],[4,22,4,4],[4,22,22,4]];
+function matches(n,target){
+  const g=target/5;let s='';
+  for(let i=0;i<g;i++){const k=Math.max(0,Math.min(5,n-i*5)),x=i*28+(i>=3&&target===30?8:0);
+    s+=`<rect x="${x+1}" y="1" width="24" height="24" rx="3" fill="none" stroke="rgba(255,255,255,.08)"/>`;
+    for(let j=0;j<k;j++){const[a,b,c,d]=SEG[j];s+=`<line x1="${x+a}" y1="${b}" x2="${x+c}" y2="${d}" stroke="#e2c08a" stroke-width="2.6" stroke-linecap="round"/><circle cx="${x+a}" cy="${b}" r="2.4" fill="#c0392b"/>`}}
+  if(target===30)s+=`<line x1="${3*28+2}" y1="0" x2="${3*28+2}" y2="26" stroke="#e9c46a" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+  return `<svg viewBox="-2 -2 ${g*28+(target===30?10:2)} 30">${s}</svg>`;
+}
+
+/* ---------- juego ---------- */
+let G=null,target=30,timer=null,logs=[];
+const actor=()=>G.env.pend?opp(G.env.by):G.tpend?opp(G.tpend.by):G.turn;
+const live=()=>G&&!G.over&&!G.handOver;
+function nextEnv(ch){if(ch.includes('F'))return[];const r=[];if(!ch.includes('R')&&ch.filter(x=>x==='E').length<2)r.push('E');if(!ch.includes('R'))r.push('R');r.push('F');return r}
+function canEnvido(p){const e=G.env;if(!live()||e.done||G.trick!==0||G.tricks[0][p]||G.tl>1||actor()!==p)return false;
+  if(e.pend)return e.by!==p&&nextEnv(e.chain).length>0;if(G.tpend)return G.tpend.by!==p&&G.tpend.level===2;return true}
+const canTruco=p=>live()&&actor()===p&&!G.env.pend&&(G.tpend?G.tpend.by!==p&&G.tpend.level<4:G.tl<4&&(G.town===null||G.town===p));
+const canPlay=p=>live()&&actor()===p&&!G.tpend&&!G.env.pend;
+const canMazo=p=>live()&&actor()===p&&!G.env.pend;
+const who=p=>p?t('cpu'):t('you');
+const falta=()=>target-Math.max(...G.score);
+const envAcc=()=>G.env.chain.includes('F')?falta():G.env.chain.reduce((a,k)=>a+(k==='E'?2:3),0);
+const envRej=()=>G.env.chain.length===1?1:G.env.chain.slice(0,-1).reduce((a,k)=>a+(k==='E'?2:3),0);
+
+function newGame(tg){target=tg;logs=[];G={score:[0,0],mano:Math.random()<.5?0:1,over:false};$('#start').hidden=true;$('#end').hidden=true;startHand(true)}
+function startHand(first){
+  if(!first)G.mano=opp(G.mano);
+  const d=[];for(const s of SUITS)for(const n of NUMS)d.push({n,s});
+  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+  const h0=[d[0],d[2],d[4]],h1=[d[1],d[3],d[5]];
+  Object.assign(G,{hand:[h0.slice(),h1.slice()],orig:[h0,h1],tricks:[[null,null]],trick:0,results:[],turn:G.mano,
+    tl:1,town:null,tpend:null,env:{done:false,chain:[],by:null,pend:false},handOver:false,last:null});
+  log(T[LANG].deal(who(G.mano)));after();
+}
+function log(s){logs.unshift(s);logs=logs.slice(0,6)}
+function award(p,v,why){G.score[p]+=v;log(`${who(p)} +${v} — ${t('reason')[why]}`);
+  if(G.score[p]>=target){G.score[p]=Math.min(G.score[p],target);G.over=true;G.handOver=true;setTimeout(()=>showEnd(p),1400)}}
+function endHand(){G.handOver=true;G.tpend=null;G.env.pend=false}
+let bt={};
+function say(p,k){const el=$('#bub'+p);el.innerHTML=CALL.es[k]+(LANG==='zh'?`<small>${CALL.zh[k]}</small>`:'');el.classList.add('show');clearTimeout(bt[p]);bt[p]=setTimeout(()=>el.classList.remove('show'),2000)}
+
+function callEnv(p,k){G.env.chain.push(k);G.env.by=p;G.env.pend=true;say(p,k);after()}
+function respEnv(p,yes){const e=G.env;e.pend=false;e.done=true;say(p,yes?'Q':'N');
+  if(yes){const a=envPts(G.orig[0]),b=envPts(G.orig[1]);log(T[LANG].envShow(a,b));award(a>b?0:b>a?1:G.mano,envAcc(),'env')}
+  else award(e.by,envRej(),'envNo');after()}
+function callTruco(p){if(G.tpend)G.tl=G.tpend.level;G.tpend={by:p,level:G.tl+1};say(p,'T'+G.tpend.level);after()}
+function respTruco(p,yes){say(p,yes?'Q':'N');
+  if(yes){G.tl=G.tpend.level;G.town=p;G.tpend=null}else{const by=G.tpend.by;G.tpend=null;award(by,G.tl,'trucoNo');endHand()}after()}
+function mazo(p){say(p,'M');G.tpend=null;award(opp(p),G.tl,'mazo');endHand();after()}
+function play(p,i){const c=G.hand[p].splice(i,1)[0];G.tricks[G.trick][p]=c;G.last={p,trick:G.trick};
+  if(G.tricks[G.trick][opp(p)])resolveTrick();else G.turn=opp(p);after()}
+function resolveTrick(){const[a,b]=G.tricks[G.trick],ra=rank(a),rb=rank(b),r=ra>rb?0:rb>ra?1:'p';G.results.push(r);
+  const w=handWinner();if(w!==null){award(w,G.tl,'hand');endHand();return}
+  G.trick++;G.tricks.push([null,null]);G.turn=r==='p'?G.mano:r}
+function handWinner(){const R=G.results,n=R.length,c0=R.filter(x=>x===0).length,c1=R.filter(x=>x===1).length;
+  if(c0>=2)return 0;if(c1>=2)return 1;
+  if(n===2){if(R[0]==='p'&&R[1]!=='p')return R[1];if(R[0]!=='p'&&R[1]==='p')return R[0]}
+  if(n===3){if(R[2]!=='p')return R[2];const f=R.find(x=>x!=='p');return f===undefined?G.mano:f}
+  return null}
+function after(){render();clearTimeout(timer);if(live()&&actor()===1)timer=setTimeout(cpu,800+Math.random()*600)}
+
+/* ---------- la Máquina ---------- */
+function win(){const mine=G.hand[1].map(rank).sort((a,b)=>b-a),R=G.results,w1=R.filter(x=>x===1).length,w0=R.filter(x=>x===0).length;
+  let p=.12+.5*((mine[0]||0)/14)+.22*((mine[1]||0)/14);
+  if(w1>w0)p+=.28;if(w0>w1)p-=.3;if(R[0]==='p')p+=(mine[0]||0)>=10?.15:-.1;
+  const oc=G.tricks[G.trick][0];if(oc){const r=rank(oc);if(mine.some(m=>m>r))p+=.12;else if(!mine.includes(r))p-=.3}
+  return Math.max(.02,Math.min(.98,p))}
+function choose(){const h=G.hand[1],idx=h.map((c,i)=>i).sort((a,b)=>rank(h[a])-rank(h[b])),oc=G.tricks[G.trick][0];
+  if(oc){const r=rank(oc),beat=idx.filter(i=>rank(h[i])>r);if(beat.length)return beat[0];
+    const tie=idx.find(i=>rank(h[i])===r);if(tie!==undefined&&(G.results.includes(1)||G.trick===0))return tie;return idx[0]}
+  if(G.trick===0)return idx.length===3?idx[1]:idx[0];return idx[idx.length-1]}
+function cpu(){if(!live()||actor()!==1)return;
+  const e=G.env,my=envPts(G.orig[1]),R=Math.random();
+  if(e.pend){const o=nextEnv(e.chain);
+    if(my>=32&&o.includes('F')&&R<.5)return callEnv(1,'F');
+    if(my>=30&&o.includes('R')&&R<.6)return callEnv(1,'R');
+    if(my>=28&&o.includes('E')&&R<.4)return callEnv(1,'E');
+    const v=envAcc();let th=e.chain.includes('F')?30:v>=5?29:v>=3?27:25;if(G.mano===1)th--;
+    return respEnv(1,my>=th||R<.08)}
+  if(G.tpend){
+    if(canEnvido(1)&&(my>=27||(my>=24&&R<.3)))return callEnv(1,my>=30?'R':'E');
+    const p=win(),lv=G.tpend.level;
+    if(lv<4&&p>.8&&R<.6)return callTruco(1);
+    return respTruco(1,p>=.38+.06*(lv-2)||R<.08)}
+  if(canEnvido(1)){if(my>=30&&R<.85)return callEnv(1,R<.4?'R':'E');if(my>=27&&R<.7)return callEnv(1,'E');if((my>=24&&R<.2)||R<.05)return callEnv(1,'E')}
+  if(canTruco(1)){const p=win(),r2=Math.random();if((p>.7&&r2<.6)||r2<.06)return callTruco(1)}
+  play(1,choose())}
+
+/* ---------- dibujo ---------- */
+const lab=k=>LANG==='zh'?`${CALL.zh[k]}<small>${CALL.es[k]}</small>`:CALL.es[k];
+const btn=(a,k,c='')=>`<button class="b ${c}" data-a="${a}">${lab(k)}</button>`;
+function render(){
+  document.documentElement.lang=LANG==='zh'?'zh-Hant':'es';
+  $('#ttl').textContent=t('title');$('#langB').textContent=t('lang');$('#rulesB').textContent=t('rules');$('#newB').textContent=t('newg');
+  if(!G)return;
+  $('#score').innerHTML=[0,1].map(p=>`<div class="sc"><b>${who(p)}</b>${matches(G.score[p],target)}<span class="n">${G.score[p]}</span></div>`).join('');
+  $('#n1').textContent=t('cpu');$('#n0').textContent=t('you');
+  for(const p of[0,1])$('#m'+p).innerHTML=G.mano===p?`<span class="chip mano">${t('mano')}</span>`:'';
+  $('#cpu').innerHTML=G.hand[1].map(c=>`<div class="card">${G.handOver?face(c):BACK}</div>`).join('');
+  const ok=canPlay(0);
+  $('#me').innerHTML=G.hand[0].map((c,i)=>`<button class="card${ok?' ok':''}" data-i="${i}" aria-label="${c.n} ${c.s}">${face(c)}</button>`).join('');
+  $('#mid').innerHTML=[0,1,2].map(i=>{const tr=G.tricks[i]||[null,null],r=G.results[i];
+    const cell=p=>tr[p]?`<div class="card${G.last&&G.last.trick===i&&G.last.p===p?' drop':''}">${face(tr[p])}</div>`:'<div class="ph"></div>';
+    return `<div class="slot">${cell(1)}<div class="res">${r===undefined?'':r==='p'?t('parda'):'★ '+who(r)}</div>${cell(0)}</div>`}).join('');
+  let h='';
+  if(G.over)h='';
+  else if(G.handOver)h=`<button class="b big" data-a="next">${t('next')}</button>`;
+  else if(actor()===0){
+    if(G.env.pend){h=btn('envQ','Q')+btn('envN','N','no');for(const k of nextEnv(G.env.chain))h+=btn('env-'+k,k,'env')}
+    else{
+      if(G.tpend){h+=btn('trQ','Q')+btn('trN','N','no');if(canTruco(0))h+=btn('tr','T'+(G.tpend.level+1))}
+      else if(canTruco(0))h+=btn('tr','T'+(G.tl+1));
+      if(canEnvido(0))for(const k of nextEnv(G.env.chain))h+=btn('env-'+k,k,'env');
+      if(canMazo(0))h+=btn('mazo','M','ghost');
+    }
+  }else h=`<span class="wait">${t('thinking')}</span>`;
+  $('#controls').innerHTML=h;
+  $('#status').textContent=T[LANG].status(who(G.mano),G.tpend?G.tl:G.tl,envPts(G.orig[0]));
+  $('#log').innerHTML=logs.map(s=>`<li>${s}</li>`).join('');
+}
+function showEnd(p){$('#eT').textContent=p===0?t('win'):t('lose');$('#eP').textContent=T[LANG].final(G.score[0],G.score[1]);$('#end').hidden=false}
+function texts(){
+  $('#sT').textContent=t('startT');$('#sP').textContent=t('startP');
+  for(const n of[15,30]){$('#s'+n).textContent=T[LANG].to(n);$('#e'+n).textContent=T[LANG].to(n)}
+  $('#sRules').textContent=t('rules');$('#sLang').textContent=t('lang');$('#rulesX').textContent=t('close');
+  $('#rulesBody').innerHTML=t('rulesHTML');
+  $('#fan').innerHTML=[{n:1,s:'e'},{n:12,s:'o'},{n:7,s:'c'}].map(c=>`<div class="card">${face(c)}</div>`).join('');
+  render();
+}
+
+/* ---------- eventos ---------- */
+$('#me').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&canPlay(0))play(0,+b.dataset.i)});
+$('#controls').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='next')return startHand(false);
+  if(!live()||actor()!==0)return;
+  if(a==='envQ')respEnv(0,true);else if(a==='envN')respEnv(0,false);
+  else if(a.startsWith('env-')){if(G.env.pend||canEnvido(0))callEnv(0,a.slice(4))}
+  else if(a==='trQ')respTruco(0,true);else if(a==='trN')respTruco(0,false);
+  else if(a==='tr'&&canTruco(0))callTruco(0);else if(a==='mazo'&&canMazo(0))mazo(0)});
+const setLang=()=>{LANG=LANG==='es'?'zh':'es';try{localStorage.setItem('truco-lang',LANG)}catch(e){}texts()};
+$('#langB').onclick=setLang;$('#sLang').onclick=setLang;
+const openRules=()=>{$('#rules').hidden=false};$('#rulesB').onclick=openRules;$('#sRules').onclick=openRules;
+$('#rulesX').onclick=()=>{$('#rules').hidden=true};
+$('#rules').addEventListener('click',e=>{if(e.target.id==='rules')$('#rules').hidden=true});
+$('#newB').onclick=()=>{clearTimeout(timer);$('#end').hidden=true;$('#start').hidden=false};
+for(const id of['s15','s30','e15','e30'])$('#'+id).onclick=e=>newGame(+e.currentTarget.dataset.t);
+texts();
+}
+</script>
+</body>
+</html>
